@@ -1,0 +1,54 @@
+# Local agent instructions
+/AGENTS.md
+
+# Local configuration and API keys
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# React, TypeScript and Vite
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python environments, bytecode and build output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+build/
+*.egg-info/
+
+# Tests, coverage and development caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage/
+htmlcov/
+
+# Uploaded documents and local SQLite data
+uploads/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Local model weights and caches
+.cache/
+*.gguf
+
+# Operating system files
+.DS_Store
+Thumbs.db
