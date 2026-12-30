@@ -39,6 +39,7 @@ class Conversation(Base):
     __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, server_default=UTC_TIMESTAMP_DEFAULT)
 
 

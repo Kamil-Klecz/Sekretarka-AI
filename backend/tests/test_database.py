@@ -40,7 +40,7 @@ TABLE_COLUMNS = {
         "document_id": "INTEGER", "page_number": "INTEGER", "chunk_index": "INTEGER",
         "text": "TEXT", "embedding": "BLOB",
     },
-    "conversations": {"created_at": "TEXT"},
+    "conversations": {"title": "TEXT", "created_at": "TEXT"},
     "messages": {
         "conversation_id": "INTEGER", "position": "INTEGER", "role": "TEXT", "content": "TEXT",
     },
@@ -80,9 +80,10 @@ class DatabaseTests(unittest.TestCase):
                         [(row["name"], row["type"], row["pk"]) for row in primary_key],
                         [("id", "INTEGER", 1)],
                     )
-                    required = {row["name"]: row["type"] for row in schema if not row["pk"]}
-                    self.assertEqual(required, columns)
-                    self.assertTrue(all(row["notnull"] for row in schema if not row["pk"]))
+                    non_primary = {row["name"]: row["type"] for row in schema if not row["pk"]}
+                    self.assertEqual(non_primary, columns)
+                    nullable = {row["name"] for row in schema if not row["pk"] and not row["notnull"]}
+                    self.assertEqual(nullable, {"title"} if table == "conversations" else set())
 
                     indexes = connection.exec_driver_sql(
                         f"PRAGMA index_list({table})"
@@ -142,7 +143,7 @@ class DatabaseTests(unittest.TestCase):
                     connection.exec_driver_sql(statement, parameters)
 
             for table, columns in TABLE_COLUMNS.items():
-                column = next(iter(columns))
+                column = "created_at" if table == "conversations" else next(iter(columns))
                 with self.subTest(table=table):
                     with self.assertRaisesRegex(IntegrityError, "NOT NULL constraint failed"):
                         connection.exec_driver_sql(f"UPDATE {table} SET {column} = NULL")
@@ -194,6 +195,10 @@ class DatabaseTests(unittest.TestCase):
         with self.engine.begin() as connection:
             document_id = connection.exec_driver_sql(DOCUMENT).lastrowid
             connection.exec_driver_sql(CHUNK, (document_id,))
+            untitled_id = connection.exec_driver_sql(CONVERSATION).lastrowid
+            titled_id = connection.exec_driver_sql(
+                "INSERT INTO conversations (title) VALUES (?)", ("Planning",)
+            ).lastrowid
             connection.exec_driver_sql("DROP TABLE api_keys")
 
         init_db(self.path)
@@ -202,6 +207,10 @@ class DatabaseTests(unittest.TestCase):
         with self.engine.connect() as connection:
             self.assertEqual(connection.exec_driver_sql("SELECT sha256 FROM documents").scalar_one(), "test-hash")
             self.assertEqual(connection.exec_driver_sql("SELECT text FROM chunks").scalar_one(), "test chunk")
+            self.assertEqual(
+                connection.exec_driver_sql("SELECT id, title FROM conversations ORDER BY id").all(),
+                [(untitled_id, None), (titled_id, "Planning")],
+            )
             self.assertEqual(connection.exec_driver_sql("SELECT COUNT(*) FROM api_keys").scalar_one(), 0)
 
     def test_simultaneous_initialization_creates_schema(self):
