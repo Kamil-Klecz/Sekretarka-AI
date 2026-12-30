@@ -70,3 +70,9 @@ python -m venv .venv
 Funkcje importuje się z `backend.db.crud`. Dla każdej tabeli dostępne są `create_*`, `get_*`, `list_*`, `update_*` i `delete_*`. Dodatkowo `get_document_by_sha256(session, sha256)` wyszukuje dokument po skrócie.
 
 Uwaga: Usunięcie dokumentu usuwa jego fragmenty i wektory, lecz nie plik PDF.
+
+## Embeddingi
+
+Modele o tym samym wymiarze mogą tworzyć nieporównywalne wektory. Przed zmianą modelu należy ponownie obliczyć embeddingi zapisanych fragmentów i używać zgodnego modelu do tworzenia embeddingów pytań.
+
+Surowy BLOB nie zawiera nagłówka z identyfikatorem modelu ani długością wektora. Bez podania `expected_dimension` obcięcie danych o całe elementy może pozostać niewykryte.
